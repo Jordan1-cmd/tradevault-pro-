@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TradeVault Pro — Professional Trading Journal</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <canvas id="candleCanvas"></canvas>
+
+    <!-- PANTALLA DE CÓDIGO DE ACCESO -->
+    <div class="access-screen" id="accessScreen">
+        <div class="access-box">
+            <div class="access-logo">JC</div>
+            <h1 class="access-title">TradeVault Pro</h1>
+            <p class="access-subtitle">Ingresa el código de acceso</p>
+            <input type="password" id="accessCode" class="access-input" placeholder="Código de acceso">
+            <button class="access-btn" id="accessBtn">Entrar</button>
+            <div class="access-error" id="accessError"></div>
+            <p class="access-hint">¿No tienes código? Contacta al administrador</p>
+        </div>
+    </div>
+
+    <!-- APP PRINCIPAL (oculta hasta ingresar código) -->
+    <div class="app-wrapper hidden" id="appWrapper">
+        <nav class="navbar">
+            <div class="nav-left">
+                <div class="logo-icon">
+                    <span class="logo-text">JC</span>
+                </div>
+                <div class="brand-info">
+                    <span class="brand-name">TradeVault Pro</span>
+                    <span class="brand-tag">Build Your Legacy</span>
+                </div>
+            </div>
+            <div class="nav-right">
+                <div class="live-indicator">
+                    <span class="live-dot"></span>
+                    <span>LIVE MARKET</span>
+                </div>
+                <div class="nav-time" id="navTime">00:00</div>
+                <button class="logout-btn" id="logoutBtn">Salir</button>
+            </div>
+        </nav>
+
+        <div class="ticker-wrap">
+            <div class="ticker" id="ticker"></div>
+        </div>
+
+        <section class="hero">
+            <div class="hero-badge">⚡ ELITE TRADER</div>
+            <h1 class="hero-title">
+                Tu <span class="highlight-green">Rendimiento</span>,<br>
+                Tu <span class="highlight-gold">Legado</span>.
+            </h1>
+            <p class="hero-subtitle">Registra cada operación. Domina cada mercado. Construye tu imperio.</p>
+        </section>
+
+        <section class="kpi-row">
+            <div class="kpi-card">
+                <div class="kpi-icon">💰</div>
+                <div class="kpi-content">
+                    <span class="kpi-label">Total P&L</span>
+                    <span class="kpi-value" id="kpiTotal">$0</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon">🎯</div>
+                <div class="kpi-content">
+                    <span class="kpi-label">Win Rate</span>
+                    <span class="kpi-value" id="kpiWinRate">0%</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon">📊</div>
+                <div class="kpi-content">
+                    <span class="kpi-label">Trades Totales</span>
+                    <span class="kpi-value" id="kpiTrades">0</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon">🔥</div>
+                <div class="kpi-content">
+                    <span class="kpi-label">Mejor Día</span>
+                    <span class="kpi-value" id="kpiBest">$0</span>
+                </div>
+            </div>
+            <div class="kpi-card streak-card">
+                <div class="kpi-icon">⚡</div>
+                <div class="kpi-content">
+                    <span class="kpi-label">Racha Actual</span>
+                    <span class="kpi-value" id="kpiStreak">0 días</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="equity-section">
+            <div class="equity-header">
+                <h3>📈 Equity Curve</h3>
+                <span class="equity-subtitle">Crecimiento acumulado</span>
+            </div>
+            <div class="equity-chart">
+                <svg id="equitySvg" viewBox="0 0 1000 200" preserveAspectRatio="none"></svg>
+            </div>
+        </section>
+
+        <div class="app-container">
+            <header class="app-header">
+                <div class="header-left">
+                    <button class="nav-btn" id="prevMonth">‹</button>
+                    <h1 class="month-title" id="monthTitle">Diciembre 2026</h1>
+                    <button class="nav-btn" id="nextMonth">›</button>
+                </div>
+                <div class="monthly-stats">
+                    <span class="stats-label">MONTHLY P&L</span>
+                    <span class="stats-value" id="totalMonth">$0</span>
+                </div>
+            </header>
+
+            <div class="main-content">
+                <div class="calendar-section">
+                    <div class="weekdays-header">
+                        <div class="weekday">Mon</div>
+                        <div class="weekday">Tue</div>
+                        <div class="weekday">Wed</div>
+                        <div class="weekday">Thu</div>
+                        <div class="weekday">Fri</div>
+                        <div class="weekday">Sat</div>
+                        <div class="weekday">Sun</div>
+                    </div>
+                    <div class="calendar-grid" id="daysGrid"></div>
+                </div>
+
+                <aside class="sidebar-section">
+                    <h3 class="sidebar-title">
+                        <span class="sidebar-icon">📊</span> Weekly Report
+                    </h3>
+                    <div class="weekly-cards" id="weeklyStats"></div>
+                </aside>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="modal">
+            <div class="modal-box">
+                <div class="modal-header">
+                    <h2>⚡ Registrar Trade</h2>
+                    <button class="close-btn" id="closeModal">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">📅 Fecha</label>
+                        <input type="date" id="tradeDate" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">💰 Profit / Loss ($)</label>
+                        <input type="number" id="profitAmount" step="0.01" class="form-input" placeholder="0.00">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">📊 Trades</label>
+                            <input type="number" id="tradeCount" min="1" value="1" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">🎯 Win Rate (%)</label>
+                            <input type="number" id="winRate" min="0" max="100" value="100" class="form-input">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" id="cancelBtn">Cancelar</button>
+                    <button class="btn btn-primary" id="saveBtn">Guardar</button>
+                </div>
+            </div>
+        </div>
+
+        <button class="fab-button" id="addBtn" title="Nuevo Trade">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+        </button>
+
+        <footer class="footer">
+            <div class="footer-left">
+                <div class="footer-logo">JC</div>
+                <div>
+                    <div class="footer-name">TradeVault Pro</div>
+                    <div class="footer-copy">© 2026 — Trade smart. Track better.</div>
+                </div>
+            </div>
+            <div class="footer-disclaimer">
+                ⚠️ Rendimientos pasados no garantizan resultados futuros.
+            </div>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
